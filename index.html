@@ -1,0 +1,3709 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Football World Simulator</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#0d141d;
+    color:#eef3f8;
+}
+
+header{
+    background:#172231;
+    padding:18px;
+    border-bottom:2px solid #344254;
+    position:sticky;
+    top:0;
+    z-index:100;
+}
+
+header h1{
+    margin:0;
+    font-size:27px;
+}
+
+header p{
+    color:#aeb9c6;
+}
+
+nav{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin-top:15px;
+}
+
+button{
+    border:0;
+    border-radius:8px;
+    padding:9px 13px;
+    background:#2878ff;
+    color:#fff;
+    cursor:pointer;
+    font-weight:bold;
+    margin:3px;
+}
+
+button:hover{
+    filter:brightness(1.15);
+}
+
+button.red{background:#d93650}
+button.green{background:#198754}
+button.gray{background:#596575}
+button.gold{background:#bd8a16}
+
+main{
+    max-width:1500px;
+    margin:auto;
+    padding:20px;
+}
+
+.tab{
+    display:none;
+}
+
+.tab.active{
+    display:block;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:
+        repeat(auto-fit,minmax(280px,1fr));
+    gap:15px;
+}
+
+.card{
+    background:#172231;
+    border:1px solid #344254;
+    border-radius:13px;
+    padding:16px;
+    margin-bottom:15px;
+}
+
+.card h2{
+    margin-top:0;
+}
+
+.item{
+    background:#202c3a;
+    border-radius:10px;
+    padding:13px;
+    margin:9px 0;
+}
+
+label{
+    display:block;
+    margin-top:8px;
+    margin-bottom:4px;
+    color:#c8d2dd;
+    font-size:13px;
+}
+
+input,
+select,
+textarea{
+    width:100%;
+    padding:9px;
+    border-radius:7px;
+    border:1px solid #405066;
+    background:#0d151f;
+    color:#fff;
+}
+
+input[type="color"]{
+    height:45px;
+    padding:3px;
+}
+
+form{
+    display:grid;
+    gap:5px;
+}
+
+.small{
+    color:#aeb9c6;
+    font-size:13px;
+}
+
+.notice{
+    padding:12px;
+    background:#25364a;
+    border-radius:9px;
+    margin-top:10px;
+}
+
+.badge{
+    display:inline-block;
+    padding:4px 8px;
+    background:#34475b;
+    border-radius:20px;
+    font-size:12px;
+    margin:2px;
+}
+
+.crest{
+    width:75px;
+    height:85px;
+    object-fit:contain;
+    float:left;
+    margin-right:10px;
+}
+
+.clear{
+    clear:both;
+}
+
+.bigCrest{
+    width:150px;
+    height:170px;
+    object-fit:contain;
+}
+
+canvas{
+    max-width:100%;
+    background:#e8edf2;
+    border-radius:10px;
+}
+
+.map{
+    width:100%;
+    height:440px;
+    overflow:hidden;
+    border-radius:10px;
+}
+
+#worldMap{
+    width:100%;
+    height:100%;
+    background:#b8d6ec;
+    cursor:crosshair;
+}
+
+.bracket{
+    display:grid;
+    grid-template-columns:
+        repeat(4,1fr);
+    gap:10px;
+}
+
+.match{
+    background:#202c3a;
+    border-radius:9px;
+    padding:12px;
+    min-height:90px;
+}
+
+.group{
+    background:#202c3a;
+    border-radius:10px;
+    padding:12px;
+    margin:10px 0;
+}
+
+.group table{
+    width:100%;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:8px;
+    border-bottom:1px solid #344254;
+    text-align:left;
+}
+
+hr{
+    border:0;
+    border-top:1px solid #344254;
+    margin:18px 0;
+}
+
+.stat{
+    font-size:19px;
+    font-weight:bold;
+    margin:6px 0;
+}
+
+@media(max-width:700px){
+    .bracket{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .crest{
+        width:55px;
+        height:65px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+<h1>🌎⚽ Football World Simulator</h1>
+
+<p>
+Simulador completo de universo de futebol
+</p>
+
+<nav>
+
+<button onclick="openTab('inicio')">🏠 Início</button>
+<button onclick="openTab('clubes')">⚽ Clubes</button>
+<button onclick="openTab('jogadores')">👤 Jogadores</button>
+<button onclick="openTab('paises')">🌎 Países</button>
+<button onclick="openTab('competicoes')">🏆 Competições</button>
+<button onclick="openTab('copa')">🌍 Copa do Mundo</button>
+<button onclick="openTab('mapa')">🗺️ Mapa</button>
+<button onclick="openTab('transferencias')">🔄 Transferências</button>
+<button onclick="openTab('historico')">📜 Histórico</button>
+
+<button onclick="saveUniverse()">💾 Salvar</button>
+<button onclick="loadUniverse()">📂 Carregar</button>
+
+</nav>
+
+</header>
+
+<main>
+
+
+<!-- =====================================================
+INÍCIO
+===================================================== -->
+
+<section id="inicio" class="tab active">
+
+<div class="grid">
+
+<div class="card">
+
+<h2>📅 Temporada</h2>
+
+<div id="seasonInfo"></div>
+
+<br>
+
+<button onclick="nextSeason()">
+⏭️ Avançar temporada
+</button>
+
+</div>
+
+<div class="card">
+
+<h2>🌎 Universo</h2>
+
+<div id="universeStats"></div>
+
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h2>🎮 Simulação prática de partida</h2>
+
+<p class="small">
+A partida considera força dos clubes, jogadores,
+dribles, passes, chutes, carrinhos, faltas,
+goleiros, velocidade e fôlego.
+</p>
+
+<div class="grid">
+
+<div>
+
+<label>Mandante</label>
+
+<select id="matchHome"></select>
+
+</div>
+
+<div>
+
+<label>Visitante</label>
+
+<select id="matchAway"></select>
+
+</div>
+
+</div>
+
+<br>
+
+<button onclick="simulateMatch()">
+⚽ Jogar partida
+</button>
+
+<div id="matchResult"></div>
+
+</div>
+
+</section>
+
+
+
+<!-- =====================================================
+CLUBES
+===================================================== -->
+
+<section id="clubes" class="tab">
+
+<div class="grid">
+
+<div class="card">
+
+<h2>➕ Criar clube</h2>
+
+<form onsubmit="createClub(event)">
+
+<label>Nome</label>
+<input id="clubName" required>
+
+<label>País</label>
+<select id="clubCountry"></select>
+
+<label>Força-base 1–100</label>
+
+<input
+id="clubBaseStrength"
+type="number"
+min="1"
+max="100"
+value="50"
+>
+
+<button>
+⚽ Criar clube
+</button>
+
+</form>
+
+</div>
+
+
+<!-- ESCUDO -->
+
+<div class="card">
+
+<h2>🛡️ Criador de escudo</h2>
+
+<p class="small">
+Crie o escudo visual do clube.
+</p>
+
+<label>Clube</label>
+
+<select
+id="crestClub"
+onchange="loadCrestEditor()">
+</select>
+
+<label>Formato</label>
+
+<select id="crestShape">
+
+<option value="shield">🛡️ Escudo</option>
+<option value="circle">⭕ Círculo</option>
+<option value="diamond">◆ Losango</option>
+<option value="square">⬛ Quadrado</option>
+
+</select>
+
+
+<div class="grid">
+
+<div>
+
+<label>Cor principal</label>
+
+<input
+id="crestColor1"
+type="color"
+value="#1261d6">
+
+</div>
+
+<div>
+
+<label>Cor secundária</label>
+
+<input
+id="crestColor2"
+type="color"
+value="#ffffff">
+
+</div>
+
+</div>
+
+
+<label>Símbolo</label>
+
+<select id="crestSymbol">
+
+<option>⚽</option>
+<option>★</option>
+<option>🌟</option>
+<option>🦅</option>
+<option>🦁</option>
+<option>🐺</option>
+<option>🐯</option>
+<option>🐉</option>
+<option>🔥</option>
+<option>👑</option>
+<option>🛡️</option>
+
+</select>
+
+
+<label>Texto</label>
+
+<input
+id="crestText"
+maxlength="8"
+placeholder="ABC"
+>
+
+<br>
+
+<button
+type="button"
+onclick="saveCrest()">
+💾 Salvar escudo
+</button>
+
+<br><br>
+
+<canvas
+id="crestCanvas"
+width="300"
+height="340">
+</canvas>
+
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h2>⚽ Clubes</h2>
+
+<div id="clubList"></div>
+
+</div>
+
+</section>
+
+
+
+<!-- =====================================================
+JOGADORES
+===================================================== -->
+
+<section id="jogadores" class="tab">
+
+<div class="grid">
+
+<div class="card">
+
+<h2>➕ Criar jogador</h2>
+
+<form onsubmit="createPlayer(event)">
+
+<label>Nome fictício</label>
+<input id="playerName" required>
+
+<label>País</label>
+<select id="playerCountry"></select>
+
+<label>Clube</label>
+<select id="playerClub"></select>
+
+<label>Nota 1–100</label>
+
+<input
+id="playerRating"
+type="number"
+min="1"
+max="100"
+value="70"
+>
+
+<label>Posição</label>
+
+<select id="playerPosition">
+
+<option>Goleiro</option>
+<option>Defensor</option>
+<option>Meio-campista</option>
+<option>Atacante</option>
+
+</select>
+
+<button>
+👤 Criar jogador
+</button>
+
+</form>
+
+</div>
+
+
+<div class="card">
+
+<h2>👤 Jogadores</h2>
+
+<div id="playerList"></div>
+
+</div>
+
+</div>
+
+</section>
+
+
+
+<!-- =====================================================
+PAÍSES
+===================================================== -->
+
+<section id="paises" class="tab">
+
+<div class="grid">
+
+<div class="card">
+
+<h2>🌎 Criar país</h2>
+
+<form onsubmit="createCountry(event)">
+
+<label>Nome</label>
+
+<input
+id="countryName"
+required
+>
+
+<label>Formato</label>
+
+<select id="countryType">
+
+<option>República</option>
+<option>Monarquia</option>
+<option>Federação</option>
+<option>Império</option>
+<option>Estado</option>
+
+</select>
+
+<label>Bandeira</label>
+
+<input
+id="countryFlag"
+value="🏳️"
+>
+
+<button>
+🌎 Criar país
+</button>
+
+</form>
+
+</div>
+
+
+<div class="card">
+
+<h2>✏️ Editar país</h2>
+
+<select
+id="editCountry"
+onchange="loadCountryEditor()">
+</select>
+
+<label>Nome</label>
+<input id="editCountryName">
+
+<label>Formato</label>
+<input id="editCountryType">
+
+<label>Bandeira</label>
+<input id="editCountryFlag">
+
+<br>
+
+<button onclick="saveCountry()">
+💾 Salvar alterações
+</button>
+
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h2>🌎 Países</h2>
+
+<div id="countryList"></div>
+
+</div>
+
+</section>
+
+
+
+<!-- =====================================================
+COMPETIÇÕES
+===================================================== -->
+
+<section id="competicoes" class="tab">
+
+<div class="grid">
+
+<div class="card">
+
+<h2>➕ Criar competição</h2>
+
+<form onsubmit="createCompetition(event)">
+
+<label>Nome</label>
+
+<input
+id="competitionName"
+required
+>
+
+<label>Formato</label>
+
+<select id="competitionFormat">
+
+<option value="league">
+🏆 Liga
+</option>
+
+<option value="groups">
+📊 Fase de grupos
+</option>
+
+<option value="bracket">
+🔀 Bracket
+</option>
+
+</select>
+
+<label>Times por grupo</label>
+
+<input
+id="teamsPerGroup"
+type="number"
+min="2"
+value="4"
+>
+
+<button>
+🏆 Criar competição
+</button>
+
+</form>
+
+</div>
+
+
+<div class="card">
+
+<h2>🏆 Competições</h2>
+
+<div id="competitionList"></div>
+
+</div>
+
+</div>
+
+</section>
+
+
+
+<!-- =====================================================
+COPA DO MUNDO
+===================================================== -->
+
+<section id="copa" class="tab">
+
+<div class="card">
+
+<h2>🌍 Copa do Mundo</h2>
+
+<label>
+Seleção que você quer controlar
+</label>
+
+<select id="nationalTeam"></select>
+
+<br>
+
+<button onclick="chooseNationalTeam()">
+🎮 Jogar com esta seleção
+</button>
+
+<hr>
+
+<div class="grid">
+
+<div>
+
+<label>
+Número de seleções
+</label>
+
+<input
+id="worldCupTeams"
+type="number"
+min="4"
+value="16"
+>
+
+</div>
+
+
+<div>
+
+<label>
+Número de grupos
+</label>
+
+<input
+id="worldCupGroups"
+type="number"
+min="1"
+value="4"
+>
+
+</div>
+
+
+<div>
+
+<label>
+Países por grupo
+</label>
+
+<input
+id="countriesPerGroup"
+type="number"
+min="2"
+value="4"
+>
+
+</div>
+
+</div>
+
+<br>
+
+<button onclick="generateWorldCup()">
+🌎 Gerar Copa do Mundo
+</button>
+
+<div id="worldCupResult"></div>
+
+</div>
+
+
+<div class="card">
+
+<h2>📋 Eliminatórias</h2>
+
+<button onclick="generateQualifiers()">
+Gerar eliminatórias
+</button>
+
+<div id="qualifiersResult"></div>
+
+</div>
+
+</section>
+
+
+
+<!-- =====================================================
+MAPA
+===================================================== -->
+
+<section id="mapa" class="tab">
+
+<div class="card">
+
+<h2>🗺️ Mapa e territórios</h2>
+
+<p class="small">
+
+Cada país aparece como um território.
+Os pontos podem ser arrastados com o mouse
+para moldar as fronteiras.
+
+</p>
+
+<div class="map">
+
+<canvas
+id="worldMap"
+width="1200"
+height="440">
+</canvas>
+
+</div>
+
+<br>
+
+<button onclick="resetMap()">
+↩️ Restaurar mapa
+</button>
+
+</div>
+
+</section>
+
+
+
+<!-- =====================================================
+TRANSFERÊNCIAS
+===================================================== -->
+
+<section id="transferencias" class="tab">
+
+<div class="card">
+
+<h2>🔄 Janela de transferências</h2>
+
+<p class="small">
+
+A janela abre a cada seis temporadas
+e permanece aberta durante uma temporada.
+As transferências precisam ser aprovadas
+pelo usuário.
+
+</p>
+
+<div id="transferInfo"></div>
+
+<div id="offerList"></div>
+
+</div>
+
+</section>
+
+
+
+<!-- =====================================================
+HISTÓRICO
+===================================================== -->
+
+<section id="historico" class="tab">
+
+<div class="card">
+
+<h2>📜 Histórico</h2>
+
+<div id="historyList"></div>
+
+</div>
+
+
+<div class="card">
+
+<h2>🌎 Ranking mundial</h2>
+
+<div id="rankingList"></div>
+
+</div>
+
+</section>
+
+
+</main>
+
+
+
+<script>
+
+/* =====================================================
+BANCO DE DADOS
+===================================================== */
+
+const $ = id =>
+document.getElementById(id);
+
+const uid = () =>
+Math.random()
+.toString(36)
+.substring(2,10);
+
+const clamp = (n,min,max) =>
+Math.max(min,Math.min(max,n));
+
+const random = (min,max) =>
+Math.floor(
+Math.random()*(max-min+1)
+)+min;
+
+
+const defaultUniverse = {
+
+season:1,
+
+transferOpen:false,
+
+selectedNationalTeam:null,
+
+countries:[
+
+{
+id:"br",
+name:"Brasil",
+type:"República",
+flag:"🇧🇷"
+},
+
+{
+id:"ar",
+name:"Argentina",
+type:"República",
+flag:"🇦🇷"
+},
+
+{
+id:"fr",
+name:"França",
+type:"República",
+flag:"🇫🇷"
+},
+
+{
+id:"de",
+name:"Alemanha",
+type:"República",
+flag:"🇩🇪"
+},
+
+{
+id:"jp",
+name:"Japão",
+type:"Monarquia",
+flag:"🇯🇵"
+},
+
+{
+id:"es",
+name:"Espanha",
+type:"Monarquia",
+flag:"🇪🇸"
+},
+
+{
+id:"pt",
+name:"Portugal",
+type:"República",
+flag:"🇵🇹"
+},
+
+{
+id:"it",
+name:"Itália",
+type:"República",
+flag:"🇮🇹"
+}
+
+],
+
+clubs:[],
+
+players:[],
+
+competitions:[],
+
+history:[],
+
+transferOffers:[],
+
+map:null
+
+};
+
+
+let universe =
+JSON.parse(
+localStorage.getItem(
+"FOOTBALL_WORLD_SIMULATOR"
+)
+) || defaultUniverse;
+
+
+/* =====================================================
+ACESSO
+===================================================== */
+
+function getCountry(id){
+
+return universe.countries
+.find(c=>c.id===id);
+
+}
+
+
+function getClub(id){
+
+return universe.clubs
+.find(c=>c.id===id);
+
+}
+
+
+function getPlayer(id){
+
+return universe.players
+.find(p=>p.id===id);
+
+}
+
+
+function playersOfClub(id){
+
+return universe.players
+.filter(p=>p.clubId===id);
+
+}
+
+
+function addHistory(
+competition,
+club,
+description
+){
+
+universe.history.unshift({
+
+season:universe.season,
+
+competition,
+
+club,
+
+description
+
+});
+
+}
+
+
+
+/* =====================================================
+NAVEGAÇÃO
+===================================================== */
+
+function openTab(id){
+
+document
+.querySelectorAll(".tab")
+.forEach(t=>
+t.classList.remove("active")
+);
+
+$(id).classList.add("active");
+
+renderAll();
+
+}
+
+
+
+/* =====================================================
+FORÇA DO CLUBE
+===================================================== */
+
+function clubStrength(club){
+
+const players =
+playersOfClub(club.id);
+
+if(!players.length)
+return club.baseStrength || 50;
+
+return Math.round(
+
+players.reduce(
+(sum,p)=>sum+p.rating,
+0
+)/players.length
+
+);
+
+}
+
+
+
+/* =====================================================
+CLUBES
+===================================================== */
+
+function createClub(event){
+
+event.preventDefault();
+
+const club={
+
+id:uid(),
+
+name:
+$("clubName")
+.value.trim(),
+
+countryId:
+$("clubCountry").value,
+
+baseStrength:
+clamp(
+Number(
+$("clubBaseStrength").value
+),
+1,
+100
+),
+
+active:true,
+
+ranking:1000,
+
+titles:{
+league:0,
+cup:0,
+continental:0,
+world:0
+},
+
+history:[],
+
+crest:{
+shape:"shield",
+color1:"#1261d6",
+color2:"#ffffff",
+symbol:"⚽",
+text:""
+}
+
+};
+
+universe.clubs.push(club);
+
+addHistory(
+"Administração",
+club.name,
+"Clube criado"
+);
+
+event.target.reset();
+
+renderAll();
+
+}
+
+
+function editClub(id){
+
+const club =
+getClub(id);
+
+if(!club)return;
+
+
+const name =
+prompt(
+"Nome do clube:",
+club.name
+);
+
+if(name)
+club.name=name;
+
+
+const strength =
+prompt(
+"Força-base:",
+club.baseStrength
+);
+
+if(strength)
+club.baseStrength=
+clamp(
+Number(strength),
+1,
+100
+);
+
+
+renderAll();
+
+}
+
+
+
+/* =====================================================
+GERENCIADOR DE CLUBES
+===================================================== */
+
+function manageClub(id){
+
+const club =
+getClub(id);
+
+if(!club)return;
+
+
+const option =
+prompt(
+
+`GERENCIADOR
+
+${club.name}
+
+1 - Desativar
+2 - Reativar
+3 - Transferir jogadores
+4 - Excluir definitivamente
+5 - Cancelar`
+
+);
+
+
+if(option==="1"){
+
+club.active=false;
+
+addHistory(
+"Administração",
+club.name,
+"Clube desativado"
+);
+
+}
+
+
+if(option==="2"){
+
+club.active=true;
+
+addHistory(
+"Administração",
+club.name,
+"Clube reativado"
+);
+
+}
+
+
+if(option==="3"){
+
+const name =
+prompt(
+"Clube que receberá os jogadores:"
+);
+
+const target =
+universe.clubs.find(
+c=>
+c.id!==club.id &&
+c.name.toLowerCase()===
+String(name).toLowerCase()
+);
+
+if(!target){
+
+alert("Clube não encontrado.");
+
+return;
+
+}
+
+
+playersOfClub(club.id)
+.forEach(p=>{
+p.clubId=target.id;
+});
+
+
+club.active=false;
+
+addHistory(
+"Transferência",
+club.name,
+"Jogadores transferidos para "+
+target.name
+);
+
+}
+
+
+if(option==="4"){
+
+if(
+!confirm(
+"Excluir definitivamente "+
+club.name+"?"
+)
+)
+return;
+
+
+playersOfClub(club.id)
+.forEach(p=>{
+p.clubId=null;
+});
+
+
+universe.competitions
+.forEach(comp=>{
+
+comp.clubIds=
+(comp.clubIds||[])
+.filter(
+x=>x!==club.id
+);
+
+});
+
+
+addHistory(
+"Administração",
+club.name,
+"Clube excluído definitivamente"
+);
+
+
+universe.clubs=
+universe.clubs.filter(
+c=>c.id!==club.id
+);
+
+}
+
+
+renderAll();
+
+}
+
+
+
+/* =====================================================
+ESCUDOS
+===================================================== */
+
+function drawCrest(club,canvas){
+
+if(!canvas)return;
+
+const ctx=
+canvas.getContext("2d");
+
+const w=
+canvas.width;
+
+const h=
+canvas.height;
+
+const crest=
+club.crest || {};
+
+
+ctx.clearRect(
+0,0,w,h
+);
+
+
+ctx.fillStyle="#edf1f5";
+
+ctx.fillRect(
+0,0,w,h
+);
+
+
+const color1=
+crest.color1 || "#1261d6";
+
+const color2=
+crest.color2 || "#ffffff";
+
+const shape=
+crest.shape || "shield";
+
+
+ctx.beginPath();
+
+
+if(shape==="circle"){
+
+ctx.arc(
+w/2,
+h/2,
+105,
+0,
+Math.PI*2
+);
+
+}
+
+
+else if(shape==="diamond"){
+
+ctx.moveTo(
+w/2,
+35
+);
+
+ctx.lineTo(
+260,
+125
+);
+
+ctx.lineTo(
+w/2,
+305
+);
+
+ctx.lineTo(
+40,
+125
+);
+
+ctx.closePath();
+
+}
+
+
+else if(shape==="square"){
+
+ctx.rect(
+55,
+45,
+190,
+250
+);
+
+}
+
+
+else{
+
+ctx.moveTo(
+55,
+45
+);
+
+ctx.lineTo(
+245,
+45
+);
+
+ctx.lineTo(
+235,
+210
+);
+
+ctx.quadraticCurveTo(
+150,
+315,
+65,
+210
+);
+
+ctx.closePath();
+
+}
+
+
+ctx.fillStyle=
+color1;
+
+ctx.fill();
+
+ctx.lineWidth=10;
+
+ctx.strokeStyle=
+"#111820";
+
+ctx.stroke();
+
+
+ctx.fillStyle=
+color2;
+
+ctx.fillRect(
+48,
+135,
+204,
+45
+);
+
+
+ctx.font=
+"72px Arial";
+
+ctx.textAlign="center";
+
+ctx.textBaseline="middle";
+
+ctx.fillText(
+crest.symbol||"⚽",
+w/2,
+105
+);
+
+
+ctx.font=
+"bold 25px Arial";
+
+ctx.fillStyle=
+"#111820";
+
+ctx.fillText(
+crest.text||"",
+w/2,
+158
+);
+
+}
+
+
+function loadCrestEditor(){
+
+const club=
+getClub(
+$("crestClub").value
+);
+
+if(!club)return;
+
+
+const c=
+club.crest||{};
+
+
+$("crestShape").value=
+c.shape||"shield";
+
+$("crestColor1").value=
+c.color1||"#1261d6";
+
+$("crestColor2").value=
+c.color2||"#ffffff";
+
+$("crestSymbol").value=
+c.symbol||"⚽";
+
+$("crestText").value=
+c.text||"";
+
+
+drawCrest(
+club,
+$("crestCanvas")
+);
+
+}
+
+
+function previewCrest(){
+
+const club=
+getClub(
+$("crestClub").value
+);
+
+if(!club)return;
+
+
+const temp={
+
+...club,
+
+crest:{
+
+shape:
+$("crestShape").value,
+
+color1:
+$("crestColor1").value,
+
+color2:
+$("crestColor2").value,
+
+symbol:
+$("crestSymbol").value,
+
+text:
+$("crestText").value
+
+}
+
+};
+
+
+drawCrest(
+temp,
+$("crestCanvas")
+);
+
+}
+
+
+[
+"crestShape",
+"crestColor1",
+"crestColor2",
+"crestSymbol",
+"crestText"
+].forEach(id=>{
+
+$(id).addEventListener(
+"input",
+previewCrest
+);
+
+$(id).addEventListener(
+"change",
+previewCrest
+);
+
+});
+
+
+function saveCrest(){
+
+const club=
+getClub(
+$("crestClub").value
+);
+
+if(!club)return;
+
+
+club.crest={
+
+shape:
+$("crestShape").value,
+
+color1:
+$("crestColor1").value,
+
+color2:
+$("crestColor2").value,
+
+symbol:
+$("crestSymbol").value,
+
+text:
+$("crestText").value
+
+};
+
+
+addHistory(
+"Administração",
+club.name,
+"Escudo criado/editado"
+);
+
+
+renderAll();
+
+}
+
+
+
+/* =====================================================
+JOGADORES
+===================================================== */
+
+function createPlayer(event){
+
+event.preventDefault();
+
+
+const rating=
+clamp(
+Number(
+$("playerRating").value
+),
+1,
+100
+);
+
+
+const player={
+
+id:uid(),
+
+name:
+$("playerName")
+.value.trim(),
+
+countryId:
+$("playerCountry").value,
+
+clubId:
+$("playerClub").value||null,
+
+rating,
+
+position:
+$("playerPosition").value,
+
+skills:{
+
+dribble:random(40,95),
+
+pass:random(40,95),
+
+shot:random(40,95),
+
+tackle:random(40,95),
+
+pace:random(40,95),
+
+stamina:random(40,95),
+
+keeper:
+$("playerPosition").value==="Goleiro"
+?random(60,98)
+:random(10,60)
+
+}
+
+};
+
+
+universe.players.push(player);
+
+
+addHistory(
+"Administração",
+player.name,
+"Jogador criado"
+);
+
+
+event.target.reset();
+
+renderAll();
+
+}
+
+
+
+/* =====================================================
+PAÍSES
+===================================================== */
+
+function createCountry(event){
+
+event.preventDefault();
+
+
+const country={
+
+id:uid(),
+
+name:
+$("countryName")
+.value.trim(),
+
+type:
+$("countryType").value,
+
+flag:
+$("countryFlag").value||"🏳️"
+
+};
+
+
+universe.countries.push(
+country
+);
+
+
+addHistory(
+"Administração",
+country.name,
+"País criado"
+);
+
+
+event.target.reset();
+
+renderAll();
+
+}
+
+
+function loadCountryEditor(){
+
+const c=
+getCountry(
+$("editCountry").value
+);
+
+if(!c)return;
+
+
+$("editCountryName").value=
+c.name;
+
+$("editCountryType").value=
+c.type;
+
+$("editCountryFlag").value=
+c.flag;
+
+}
+
+
+function saveCountry(){
+
+const c=
+getCountry(
+$("editCountry").value
+);
+
+if(!c)return;
+
+
+c.name=
+$("editCountryName").value;
+
+c.type=
+$("editCountryType").value;
+
+c.flag=
+$("editCountryFlag").value;
+
+
+addHistory(
+"Administração",
+c.name,
+"País editado"
+);
+
+
+renderAll();
+
+}
+
+
+
+/* =====================================================
+COMPETIÇÕES
+===================================================== */
+
+function createCompetition(event){
+
+event.preventDefault();
+
+
+const competition={
+
+id:uid(),
+
+name:
+$("competitionName")
+.value.trim(),
+
+format:
+$("competitionFormat")
+.value,
+
+teamsPerGroup:
+Number(
+$("teamsPerGroup").value
+),
+
+clubIds:
+universe.clubs
+.filter(c=>c.active)
+.map(c=>c.id)
+
+};
+
+
+universe.competitions.push(
+competition
+);
+
+
+addHistory(
+"Administração",
+competition.name,
+"Competição criada"
+);
+
+
+event.target.reset();
+
+renderAll();
+
+}
+
+
+
+/* =====================================================
+PARTIDA
+===================================================== */
+
+function simulateMatch(){
+
+const home=
+getClub(
+$("matchHome").value
+);
+
+const away=
+getClub(
+$("matchAway").value
+);
+
+
+if(
+!home||
+!away||
+home.id===away.id
+){
+
+alert(
+"Escolha dois clubes diferentes."
+);
+
+return;
+
+}
+
+
+const homeStrength=
+clubStrength(home);
+
+const awayStrength=
+clubStrength(away);
+
+
+let homeGoals=0;
+
+let awayGoals=0;
+
+let events=[];
+
+
+for(let minute=5;minute<=90;minute+=random(5,13)){
+
+const action=
+random(1,7);
+
+
+if(action===1){
+
+events.push(
+`⚡ ${minute}' Drible de ${home.name}`
+);
+
+}
+
+
+else if(action===2){
+
+events.push(
+`🎯 ${minute}' Passe perigoso`
+);
+
+}
+
+
+else if(action===3){
+
+events.push(
+`🥅 ${minute}' Chute a gol`
+);
+
+}
+
+
+else if(action===4){
+
+events.push(
+`🛡️ ${minute}' Carrinho defensivo`
+);
+
+}
+
+
+else if(action===5){
+
+events.push(
+`🟨 ${minute}' Falta`
+);
+
+}
+
+
+else{
+
+events.push(
+`🏃 ${minute}' Jogador acelerou`
+);
+
+}
+
+
+const chanceHome=
+(homeStrength/100)*
+0.13;
+
+const chanceAway=
+(awayStrength/100)*
+0.13;
+
+
+if(Math.random()<chanceHome)
+homeGoals++;
+
+
+if(Math.random()<chanceAway)
+awayGoals++;
+
+}
+
+
+let extra="";
+
+
+if(homeGoals===awayGoals){
+
+extra=
+"⏱️ Empate! Em uma partida eliminatória haveria prorrogação e, se necessário, pênaltis.";
+
+}
+
+
+$("matchResult").innerHTML=`
+
+<div class="notice">
+
+<h2>
+${home.name}
+${homeGoals}
+×
+${awayGoals}
+${away.name}
+</h2>
+
+${extra}
+
+<hr>
+
+${events.join("<br>")}
+
+</div>
+
+`;
+
+
+}
+
+
+/* =====================================================
+TEMPORADAS
+===================================================== */
+
+function nextSeason(){
+
+universe.season++;
+
+
+universe.transferOpen=
+(universe.season%6===0);
+
+
+if(universe.transferOpen){
+
+generateTransferOffers();
+
+}
+
+
+else{
+
+universe.transferOffers=[];
+
+}
+
+
+addHistory(
+"Temporada",
+"Universo",
+"Temporada "+
+universe.season+
+" iniciada"
+);
+
+
+renderAll();
+
+}
+
+
+/* =====================================================
+TRANSFERÊNCIAS
+===================================================== */
+
+function generateTransferOffers(){
+
+universe.transferOffers=[];
+
+
+const players=
+universe.players
+.filter(p=>p.clubId);
+
+
+const shuffled=
+[...players]
+.sort(()=>Math.random()-.5)
+.slice(
+0,
+Math.min(
+12,
+players.length
+)
+);
+
+
+shuffled.forEach(player=>{
+
+const origin=
+getClub(player.clubId);
+
+
+const targets=
+universe.clubs
+.filter(
+c=>
+c.active &&
+c.id!==origin.id
+);
+
+
+if(!targets.length)
+return;
+
+
+const target=
+targets[
+random(0,targets.length-1)
+];
+
+
+universe.transferOffers.push({
+
+id:uid(),
+
+playerId:
+player.id,
+
+from:
+origin.id,
+
+to:
+target.id
+
+});
+
+});
+
+}
+
+
+function acceptTransfer(id){
+
+const offer=
+universe.transferOffers
+.find(o=>o.id===id);
+
+if(!offer)return;
+
+
+const player=
+getPlayer(
+offer.playerId
+);
+
+const target=
+getClub(
+offer.to
+);
+
+
+if(!player||!target)
+return;
+
+
+player.clubId=
+target.id;
+
+
+addHistory(
+"Transferência",
+player.name,
+"Transferido para "+
+target.name
+);
+
+
+universe.transferOffers=
+universe.transferOffers.filter(
+o=>o.id!==id
+);
+
+
+renderAll();
+
+}
+
+
+function rejectTransfer(id){
+
+universe.transferOffers=
+universe.transferOffers.filter(
+o=>o.id!==id
+);
+
+renderAll();
+
+}
+
+
+
+/* =====================================================
+COPA DO MUNDO
+===================================================== */
+
+function nationalPlayers(countryId){
+
+return universe.players
+.filter(
+p=>p.countryId===countryId
+)
+.sort(
+(a,b)=>b.rating-a.rating
+)
+.slice(0,11);
+
+}
+
+
+function nationalStrength(countryId){
+
+const players=
+nationalPlayers(countryId);
+
+
+if(!players.length)
+return 50;
+
+
+return Math.round(
+
+players.reduce(
+(sum,p)=>sum+p.rating,
+0
+)
+/
+players.length
+
+);
+
+}
+
+
+function chooseNationalTeam(){
+
+const country=
+getCountry(
+$("nationalTeam").value
+);
+
+if(!country)
+return;
+
+
+universe.selectedNationalTeam=
+country.id;
+
+
+alert(
+"Você agora controla a seleção de "+
+country.name+"!"
+);
+
+
+renderAll();
+
+}
+
+
+function generateWorldCup(){
+
+const total=
+Number(
+$("worldCupTeams").value
+);
+
+const groups=
+Number(
+$("worldCupGroups").value
+);
+
+const perGroup=
+Number(
+$("countriesPerGroup").value
+);
+
+
+if(groups*perGroup!==total){
+
+$("worldCupResult").innerHTML=`
+
+<div class="notice">
+
+❌ O número de seleções precisa ser
+igual a:
+
+<b>
+grupos × seleções por grupo
+</b>
+
+</div>
+
+`;
+
+return;
+
+}
+
+
+if(total>universe.countries.length){
+
+$("worldCupResult").innerHTML=`
+
+<div class="notice">
+
+❌ Não existem países suficientes.
+
+Crie mais países na aba 🌎 Países.
+
+</div>
+
+`;
+
+return;
+
+}
+
+
+const countries=
+[...universe.countries]
+.sort(()=>Math.random()-.5)
+.slice(0,total);
+
+
+let html=
+"<h2>📊 Fase de grupos</h2>";
+
+
+for(
+let g=0;
+g<groups;
+g++
+){
+
+const groupCountries=
+countries.slice(
+g*perGroup,
+g*perGroup+perGroup
+);
+
+
+html+=`
+
+<div class="group">
+
+<h3>
+Grupo ${String.fromCharCode(65+g)}
+</h3>
+
+<table>
+
+<tr>
+<th>Seleção</th>
+<th>Força</th>
+</tr>
+
+`;
+
+
+groupCountries.forEach(c=>{
+
+html+=`
+
+<tr>
+
+<td>
+${c.flag}
+${c.name}
+</td>
+
+<td>
+${nationalStrength(c.id)}
+</td>
+
+</tr>
+
+`;
+
+});
+
+
+html+=`
+
+</table>
+
+</div>
+
+`;
+
+}
+
+
+const knockoutTeams=
+Math.min(
+16,
+total
+);
+
+
+html+=`
+
+<h2>
+🔀 Bracket
+</h2>
+
+<div class="bracket">
+
+<div class="match">
+
+<b>Oitavas</b>
+
+<br><br>
+
+${knockoutTeams/2}
+jogos
+
+</div>
+
+<div class="match">
+
+<b>Quartas</b>
+
+<br><br>
+
+4 jogos
+
+</div>
+
+<div class="match">
+
+<b>Semifinais</b>
+
+<br><br>
+
+2 jogos
+
+</div>
+
+<div class="match">
+
+<b>Final</b>
+
+<br><br>
+
+🏆 1 jogo
+
+</div>
+
+</div>
+
+<div class="notice">
+
+⏱️ Em caso de empate nas fases eliminatórias:
+
+Prorrogação → disputa de pênaltis.
+
+🏆 O campeão terá uma celebração de levantamento do troféu.
+
+</div>
+
+`;
+
+
+$("worldCupResult").innerHTML=
+html;
+
+}
+
+
+function generateQualifiers(){
+
+const countries=
+[...universe.countries]
+.sort(
+(a,b)=>
+nationalStrength(b.id)-
+nationalStrength(a.id)
+);
+
+
+let html=
+"<h3>📋 Ranking das eliminatórias</h3>";
+
+
+countries.forEach(
+(c,index)=>{
+
+html+=`
+
+<div class="item">
+
+<b>
+${index+1}.
+${c.flag}
+${c.name}
+</b>
+
+— Força:
+${nationalStrength(c.id)}/100
+
+</div>
+
+`;
+
+});
+
+
+$("qualifiersResult").innerHTML=
+html;
+
+}
+
+
+
+/* =====================================================
+MAPA
+===================================================== */
+
+const mapCanvas=
+$("worldMap");
+
+const mapCtx=
+mapCanvas.getContext("2d");
+
+
+let mapRegions=[];
+
+let draggingRegion=null;
+
+
+function createMap(){
+
+mapRegions=[];
+
+
+const countries=
+universe.countries;
+
+
+countries.forEach(
+(country,index)=>{
+
+const col=
+index%5;
+
+const row=
+Math.floor(index/5);
+
+
+const region={
+
+countryId:
+country.id,
+
+x:
+45+col*230,
+
+y:
+45+row*125,
+
+width:180,
+
+height:90
+
+};
+
+
+mapRegions.push(region);
+
+});
+
+
+drawMap();
+
+}
+
+
+function drawMap(){
+
+mapCtx.clearRect(
+0,
+0,
+mapCanvas.width,
+mapCanvas.height
+);
+
+
+mapCtx.fillStyle=
+"#b8d6ec";
+
+mapCtx.fillRect(
+0,
+0,
+mapCanvas.width,
+mapCanvas.height
+);
+
+
+mapRegions.forEach(
+region=>{
+
+const country=
+getCountry(
+region.countryId
+);
+
+if(!country)
+return;
+
+
+mapCtx.fillStyle=
+[
+"#d89b82",
+"#8fbd91",
+"#9c9fd0",
+"#d6c583",
+"#b992bd",
+"#82b8bd"
+][
+mapRegions.indexOf(region)%6
+];
+
+
+mapCtx.beginPath();
+
+mapCtx.rect(
+region.x,
+region.y,
+region.width,
+region.height
+);
+
+mapCtx.fill();
+
+
+mapCtx.strokeStyle=
+"#263746";
+
+mapCtx.lineWidth=3;
+
+mapCtx.stroke();
+
+
+mapCtx.font=
+"30px Arial";
+
+mapCtx.fillText(
+country.flag,
+region.x+70,
+region.y+42
+);
+
+
+mapCtx.font=
+"13px Arial";
+
+mapCtx.fillStyle=
+"#111";
+
+mapCtx.fillText(
+country.name,
+region.x+10,
+region.y+75
+);
+
+});
+
+}
+
+
+function resetMap(){
+
+createMap();
+
+}
+
+
+mapCanvas.addEventListener(
+"mousedown",
+event=>{
+
+const rect=
+mapCanvas.getBoundingClientRect();
+
+
+const x=
+(event.clientX-rect.left)*
+mapCanvas.width/
+rect.width;
+
+
+const y=
+(event.clientY-rect.top)*
+mapCanvas.height/
+rect.height;
+
+
+draggingRegion=
+mapRegions.find(
+r=>
+x>=r.x &&
+x<=r.x+r.width &&
+y>=r.y &&
+y<=r.y+r.height
+);
+
+});
+
+
+mapCanvas.addEventListener(
+"mousemove",
+event=>{
+
+if(!draggingRegion)
+return;
+
+
+const rect=
+mapCanvas.getBoundingClientRect();
+
+
+draggingRegion.x=
+(event.clientX-rect.left)*
+mapCanvas.width/
+rect.width-
+draggingRegion.width/2;
+
+
+draggingRegion.y=
+(event.clientY-rect.top)*
+mapCanvas.height/
+rect.height-
+draggingRegion.height/2;
+
+
+drawMap();
+
+});
+
+
+mapCanvas.addEventListener(
+"mouseup",
+()=>{
+draggingRegion=null;
+});
+
+
+mapCanvas.addEventListener(
+"mouseleave",
+()=>{
+draggingRegion=null;
+});
+
+
+
+/* =====================================================
+SALVAR / CARREGAR
+===================================================== */
+
+function saveUniverse(){
+
+localStorage.setItem(
+"FOOTBALL_WORLD_SIMULATOR",
+JSON.stringify(
+universe
+)
+);
+
+
+alert(
+"🌎 Universo salvo com sucesso!"
+);
+
+}
+
+
+function loadUniverse(){
+
+const saved=
+localStorage.getItem(
+"FOOTBALL_WORLD_SIMULATOR"
+);
+
+
+if(!saved){
+
+alert(
+"Nenhum universo salvo."
+);
+
+return;
+
+}
+
+
+universe=
+JSON.parse(saved);
+
+
+renderAll();
+
+
+alert(
+"🌎 Universo carregado!"
+);
+
+}
+
+
+
+/* =====================================================
+RENDERIZAÇÃO
+===================================================== */
+
+function optionsFor(
+array,
+labelFunction
+){
+
+return array
+.map(
+item=>
+`
+<option value="${item.id}">
+${labelFunction(item)}
+</option>
+`
+)
+.join("");
+
+}
+
+
+function renderAll(){
+
+/* TEMPORADA */
+
+$("seasonInfo").innerHTML=`
+
+<div class="stat">
+Temporada ${universe.season}
+</div>
+
+<div>
+
+${
+universe.transferOpen
+?
+"🔓 Janela de transferências ABERTA"
+:
+"🔒 Janela de transferências FECHADA"
+}
+
+</div>
+
+`;
+
+
+/* ESTATÍSTICAS */
+
+$("universeStats").innerHTML=`
+
+<div class="stat">
+🌎 ${universe.countries.length}
+países
+</div>
+
+<div class="stat">
+⚽ ${universe.clubs.length}
+clubes
+</div>
+
+<div class="stat">
+👤 ${universe.players.length}
+jogadores
+</div>
+
+<div class="stat">
+🏆 ${universe.competitions.length}
+competições
+</div>
+
+`;
+
+
+/* PAÍSES */
+
+$("clubCountry").innerHTML=
+optionsFor(
+universe.countries,
+c=>c.flag+" "+c.name
+);
+
+
+$("playerCountry").innerHTML=
+optionsFor(
+universe.countries,
+c=>c.flag+" "+c.name
+);
+
+
+$("nationalTeam").innerHTML=
+optionsFor(
+universe.countries,
+c=>c.flag+" "+c.name
+);
+
+
+$("editCountry").innerHTML=
+optionsFor(
+universe.countries,
+c=>c.name
+);
+
+
+/* CLUBES */
+
+const activeClubs=
+universe.clubs
+.filter(c=>c.active);
+
+
+$("playerClub").innerHTML=
+`
+<option value="">
+Sem clube
+</option>
+`+
+optionsFor(
+activeClubs,
+c=>c.name
+);
+
+
+$("matchHome").innerHTML=
+optionsFor(
+activeClubs,
+c=>c.name
+);
+
+
+$("matchAway").innerHTML=
+optionsFor(
+activeClubs,
+c=>c.name
+);
+
+
+$("crestClub").innerHTML=
+optionsFor(
+universe.clubs,
+c=>c.name
+);
+
+
+/* LISTA DE CLUBES */
+
+$("clubList").innerHTML=
+universe.clubs
+.map(
+club=>{
+
+const country=
+getCountry(
+club.countryId
+);
+
+
+const canvas=
+document.createElement(
+"canvas"
+);
+
+canvas.width=300;
+canvas.height=340;
+
+drawCrest(
+club,
+canvas
+);
+
+
+return `
+
+<div class="item">
+
+<img
+class="crest"
+src="${canvas.toDataURL()}"
+>
+
+<b>
+${club.name}
+</b>
+
+<br>
+
+${country?.flag||"🏳️"}
+${country?.name||"Sem país"}
+
+<br>
+
+${
+club.active
+?
+"🟢 Ativo"
+:
+"🔴 Desativado"
+}
+
+<br>
+
+⭐ Força:
+<b>
+${clubStrength(club)}/100
+</b>
+
+<br>
+
+🌎 Ranking:
+${club.ranking}
+
+<br>
+
+🏆
+${club.titles.league}
+ligas
+•
+${club.titles.cup}
+copas
+•
+${club.titles.continental}
+continentais
+•
+${club.titles.world}
+mundiais
+
+<div class="clear"></div>
+
+<br>
+
+<button onclick="editClub('${club.id}')">
+✏️ Editar
+</button>
+
+<button
+class="gray"
+onclick="manageClub('${club.id}')">
+⚙️ Gerenciar
+</button>
+
+</div>
+
+`;
+
+}
+)
+.join("");
+
+
+
+/* JOGADORES */
+
+$("playerList").innerHTML=
+universe.players
+.map(
+player=>{
+
+const country=
+getCountry(
+player.countryId
+);
+
+const club=
+getClub(
+player.clubId
+);
+
+
+return `
+
+<div class="item">
+
+👤
+<b>
+${player.name}
+</b>
+
+— ⭐
+${player.rating}/100
+
+<br>
+
+🌎
+${country?.flag||"🏳️"}
+${country?.name||"Sem país"}
+
+<br>
+
+⚽ Clube:
+<b>
+${club?.name||"Sem clube"}
+</b>
+
+<br>
+
+Posição:
+${player.position}
+
+<br>
+
+<span class="badge">
+Drible ${player.skills.dribble}
+</span>
+
+<span class="badge">
+Passe ${player.skills.pass}
+</span>
+
+<span class="badge">
+Chute ${player.skills.shot}
+</span>
+
+<span class="badge">
+Carrinho ${player.skills.tackle}
+</span>
+
+<span class="badge">
+Velocidade ${player.skills.pace}
+</span>
+
+<span class="badge">
+Fôlego ${player.skills.stamina}
+</span>
+
+<span class="badge">
+Goleiro ${player.skills.keeper}
+</span>
+
+</div>
+
+`;
+
+}
+)
+.join("");
+
+
+
+/* PAÍSES */
+
+$("countryList").innerHTML=
+universe.countries
+.map(
+country=>{
+
+const players=
+universe.players
+.filter(
+p=>p.countryId===country.id
+);
+
+
+return `
+
+<div class="item">
+
+<h3>
+${country.flag}
+${country.name}
+</h3>
+
+Formato:
+${country.type}
+
+<br>
+
+👥 Jogadores:
+${players.length}
+
+<br>
+
+⭐ Força da seleção:
+${nationalStrength(country.id)}/100
+
+</div>
+
+`;
+
+}
+)
+.join("");
+
+
+
+/* COMPETIÇÕES */
+
+$("competitionList").innerHTML=
+universe.competitions
+.map(
+competition=>`
+
+<div class="item">
+
+🏆
+<b>
+${competition.name}
+</b>
+
+<br>
+
+Formato:
+${competition.format}
+
+<br>
+
+Times:
+${(competition.clubIds||[]).length}
+
+<br>
+
+<button
+onclick="simulateCompetition('${competition.id}')">
+▶️ Simular
+</button>
+
+</div>
+
+`
+)
+.join("");
+
+
+
+/* TRANSFERÊNCIAS */
+
+$("transferInfo").innerHTML=
+universe.transferOpen
+
+?
+
+`
+
+<div class="notice">
+
+🔓
+<b>
+JANELA ABERTA
+</b>
+
+<br>
+
+Temporada:
+${universe.season}
+
+<br>
+
+As propostas precisam ser
+aceitas ou recusadas pelo usuário.
+
+</div>
+
+`
+
+:
+
+`
+
+<div class="notice">
+
+🔒
+<b>
+JANELA FECHADA
+</b>
+
+<br>
+
+Ela abre a cada seis temporadas
+e permanece aberta durante uma temporada.
+
+</div>
+
+`;
+
+
+if(!universe.transferOffers.length){
+
+$("offerList").innerHTML=
+"<p>Nenhuma proposta.</p>";
+
+}
+else{
+
+$("offerList").innerHTML=
+universe.transferOffers
+.map(
+offer=>{
+
+const player=
+getPlayer(
+offer.playerId
+);
+
+const from=
+getClub(
+offer.from
+);
+
+const to=
+getClub(
+offer.to
+);
+
+
+return `
+
+<div class="item">
+
+🔄
+
+<b>
+${player?.name}
+</b>
+
+<br>
+
+${from?.name}
+➡️
+${to?.name}
+
+<br>
+
+<button
+class="green"
+onclick="acceptTransfer('${offer.id}')">
+✅ Aceitar
+</button>
+
+<button
+class="red"
+onclick="rejectTransfer('${offer.id}')">
+❌ Recusar
+</button>
+
+</div>
+
+`;
+
+}
+)
+.join("");
+
+}
+
+
+
+/* HISTÓRICO */
+
+$("historyList").innerHTML=
+universe.history
+.slice(0,100)
+.map(
+h=>`
+
+<div class="item">
+
+📅 Temporada
+${h.season}
+
+<br>
+
+<b>
+${h.club}
+</b>
+
+<br>
+
+${h.description}
+
+</div>
+
+`
+)
+.join("")
+||
+"<p>Sem histórico.</p>";
+
+
+
+/* RANKING */
+
+$("rankingList").innerHTML=
+[...universe.clubs]
+.sort(
+(a,b)=>
+b.ranking-a.ranking
+)
+.map(
+(club,index)=>`
+
+<div class="item">
+
+<b>
+#${index+1}
+</b>
+
+⚽
+${club.name}
+
+—
+
+${club.ranking}
+pontos
+
+</div>
+
+`
+)
+.join("")
+||
+"<p>Nenhum clube.</p>";
+
+
+
+/* ESCUDO */
+
+loadCrestEditor();
+
+
+/* MAPA */
+
+if(!mapRegions.length)
+createMap();
+else
+drawMap();
+
+}
+
+
+
+/* =====================================================
+SIMULAÇÃO DE COMPETIÇÃO
+===================================================== */
+
+function simulateCompetition(id){
+
+const competition=
+universe.competitions
+.find(
+c=>c.id===id
+);
+
+if(!competition)
+return;
+
+
+const clubs=
+(competition.clubIds||[])
+.map(getClub)
+.filter(Boolean)
+.filter(c=>c.active);
+
+
+if(clubs.length<2){
+
+alert(
+"São necessários pelo menos dois clubes."
+);
+
+return;
+
+}
+
+
+let remaining=
+[...clubs];
+
+
+while(remaining.length>1){
+
+let next=[];
+
+for(
+let i=0;
+i<remaining.length;
+i+=2
+){
+
+if(!remaining[i+1]){
+
+next.push(
+remaining[i]
+);
+
+continue;
+
+}
+
+
+const a=
+remaining[i];
+
+const b=
+remaining[i+1];
+
+
+const scoreA=
+clubStrength(a)+
+random(1,40);
+
+const scoreB=
+clubStrength(b)+
+random(1,40);
+
+
+const winner=
+scoreA>=scoreB
+?
+a
+:
+b;
+
+
+next.push(winner);
+
+}
+
+
+remaining=next;
+
+}
+
+
+const champion=
+remaining[0];
+
+
+champion.titles.cup++;
+
+
+champion.ranking+=100;
+
+
+addHistory(
+competition.name,
+champion.name,
+"Campeão da competição"
+);
+
+
+alert(
+"🏆 Campeão: "+
+champion.name
+);
+
+
+renderAll();
+
+}
+
+
+
+/* =====================================================
+EVENTOS DO EDITOR DE ESCUDO
+===================================================== */
+
+[
+"crestShape",
+"crestColor1",
+"crestColor2",
+"crestSymbol",
+"crestText"
+]
+.forEach(id=>{
+
+$(id).addEventListener(
+"input",
+previewCrest
+);
+
+});
+
+
+
+/* =====================================================
+INICIALIZAÇÃO
+===================================================== */
+
+renderAll();
+
+</script>
+
+</body>
+</html>
